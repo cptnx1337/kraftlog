@@ -75,31 +75,32 @@ function TemplateEditorForm({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-xs sm:items-center"
+      style={{ backgroundColor: 'var(--bg-backdrop)' }}
+      className="fixed inset-0 z-50 flex items-end justify-center backdrop-blur-xs sm:items-center"
       onClick={onClose}
     >
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="animate-enter flex max-h-[90dvh] w-full max-w-md flex-col rounded-t-2xl border-t border-x border-white/[0.09] bg-[#151921] sm:rounded-2xl sm:border"
+        className="animate-enter t-sheet flex max-h-[90dvh] w-full max-w-md flex-col sm:t-modal"
       >
-        <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3.5">
-          <h2 className="text-base font-semibold tracking-tight text-[#F3F5F8]">
+        <div className="t-divider-b flex items-center justify-between px-4 py-3.5">
+          <h2 className="t-title text-base tracking-tight">
             {template ? 'Vorlage bearbeiten' : 'Neue Trainingsvorlage'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Schließen"
-            className="pressable flex h-11 w-11 items-center justify-center rounded-xl text-[#98A3B6] hover:bg-white/[0.06] hover:text-[#F3F5F8]"
+            className="pressable t-ctrl-btn flex h-11 w-11 items-center justify-center"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" strokeWidth={2.5} />
           </button>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
           <div>
-            <label htmlFor="tpl-name" className="block text-xs font-medium text-[#98A3B6]">
+            <label htmlFor="tpl-name" className="t-label block text-xs uppercase">
               Name der Vorlage
             </label>
             <input
@@ -110,19 +111,22 @@ function TemplateEditorForm({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="z. B. Oberkörper, Push, Ganzkörper"
-              className="mt-1.5 h-12 w-full rounded-xl border border-white/[0.09] bg-[#10141B] px-3.5 text-sm text-[#F3F5F8] placeholder-[#657187] outline-none focus:border-[#2DD4BF]/60"
+              className="t-input mt-1.5 h-12 w-full px-3.5 text-sm font-medium"
             />
           </div>
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-medium text-[#98A3B6]">
+              <span className="t-label text-xs uppercase">
                 Übungen &amp; Standard-Sätze ({items.length})
               </span>
             </div>
 
             {items.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#10141B] py-6 text-center text-xs text-[#657187]">
+              <div
+                style={{ color: 'var(--text-muted)' }}
+                className="t-card-dashed py-6 text-center text-xs"
+              >
                 Füge mindestens eine Übung zur Vorlage hinzu.
               </div>
             ) : (
@@ -131,20 +135,22 @@ function TemplateEditorForm({
                   const ex = exerciseMap.get(item.exerciseId)
                   if (!ex) return null
                   return (
-                    <div
-                      key={`${item.exerciseId}-${idx}`}
-                      className="rounded-xl border border-white/[0.06] bg-[#10141B] p-2.5"
-                    >
+                    <div key={`${item.exerciseId}-${idx}`} className="t-inset p-2.5">
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/[0.06] bg-[#151921]">
+                        <div className="t-icon-box-sm flex h-10 w-10 shrink-0 items-center justify-center">
                           <ExerciseSchematic type={ex.schematic} size={34} />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-medium text-[#F3F5F8]">
+                          <div className="t-title line-clamp-2 break-words text-sm leading-snug">
                             {ex.name}
                           </div>
                           {ex.note && (
-                            <div className="truncate text-[11px] text-[#657187]">{ex.note}</div>
+                            <div
+                              style={{ color: 'var(--text-muted)' }}
+                              className="truncate text-[11px]"
+                            >
+                              {ex.note}
+                            </div>
                           )}
                         </div>
                         <div className="flex shrink-0 items-center gap-0.5">
@@ -153,51 +159,64 @@ function TemplateEditorForm({
                             disabled={idx === 0}
                             onClick={() => handleMove(idx, -1)}
                             aria-label="Nach oben"
-                            className="pressable flex h-9 w-8 items-center justify-center rounded-lg text-[#657187] hover:text-[#F3F5F8] disabled:opacity-25"
+                            style={{ color: 'var(--text-muted)' }}
+                            className="pressable flex h-9 w-8 items-center justify-center disabled:opacity-25"
                           >
-                            <ArrowUp className="h-4 w-4" />
+                            <ArrowUp className="h-4 w-4" strokeWidth={2.4} />
                           </button>
                           <button
                             type="button"
                             disabled={idx === items.length - 1}
                             onClick={() => handleMove(idx, 1)}
                             aria-label="Nach unten"
-                            className="pressable flex h-9 w-8 items-center justify-center rounded-lg text-[#657187] hover:text-[#F3F5F8] disabled:opacity-25"
+                            style={{ color: 'var(--text-muted)' }}
+                            className="pressable flex h-9 w-8 items-center justify-center disabled:opacity-25"
                           >
-                            <ArrowDown className="h-4 w-4" />
+                            <ArrowDown className="h-4 w-4" strokeWidth={2.4} />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleRemove(idx)}
                             aria-label="Entfernen"
-                            className="pressable flex h-9 w-8 items-center justify-center rounded-lg text-[#657187] hover:text-red-400"
+                            style={{ color: 'var(--text-muted)' }}
+                            className="pressable flex h-9 w-8 items-center justify-center hover:text-red-400"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4" strokeWidth={2.3} />
                           </button>
                         </div>
                       </div>
 
-                      <div className="mt-2 flex items-center justify-between border-t border-white/[0.05] pt-2">
-                        <span className="text-xs text-[#98A3B6]">Standard-Sätze</span>
-                        <div className="flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#151921]">
+                      <div className="t-divider-t mt-2 flex items-center justify-between pt-2">
+                        <span
+                          style={{ color: 'var(--text-secondary)' }}
+                          className="text-xs font-semibold"
+                        >
+                          Standard-Sätze
+                        </span>
+                        <div className="t-stepper flex items-center overflow-hidden">
                           <button
                             type="button"
                             onClick={() => handleAdjustSets(idx, -1)}
                             aria-label="Weniger Sätze"
-                            className="pressable flex h-9 w-9 items-center justify-center text-[#98A3B6] hover:text-[#F3F5F8]"
+                            style={{ color: 'var(--text-secondary)' }}
+                            className="pressable t-stepper-btn-l flex h-9 w-9 items-center justify-center"
                           >
-                            <Minus className="h-3.5 w-3.5" />
+                            <Minus className="h-3.5 w-3.5" strokeWidth={2.5} />
                           </button>
-                          <span className="w-7 text-center text-sm font-semibold text-[#F3F5F8] tabular-nums">
+                          <span
+                            style={{ color: 'var(--text-primary)' }}
+                            className="t-num w-8 text-center text-sm"
+                          >
                             {item.defaultSets}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleAdjustSets(idx, 1)}
                             aria-label="Mehr Sätze"
-                            className="pressable flex h-9 w-9 items-center justify-center text-[#98A3B6] hover:text-[#F3F5F8]"
+                            style={{ color: 'var(--text-secondary)' }}
+                            className="pressable t-stepper-btn-r flex h-9 w-9 items-center justify-center"
                           >
-                            <Plus className="h-3.5 w-3.5" />
+                            <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
                           </button>
                         </div>
                       </div>
@@ -210,29 +229,30 @@ function TemplateEditorForm({
             <button
               type="button"
               onClick={() => setPickerOpen(true)}
-              className="pressable mt-2.5 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/[0.15] text-xs font-semibold text-[#2DD4BF] hover:bg-[#2DD4BF]/[0.06]"
+              style={{ color: 'var(--accent)' }}
+              className="pressable t-card-dashed mt-2.5 flex h-11 w-full items-center justify-center gap-1.5 text-xs font-bold"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" strokeWidth={2.5} />
               Übung hinzufügen
             </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 border-t border-white/[0.07] px-4 py-3 pb-safe">
+        <div className="t-divider-t flex items-center gap-2 px-4 py-3 pb-safe">
           {template && onDelete && (
             <button
               type="button"
               onClick={() => onDelete(template.id)}
               aria-label="Vorlage löschen"
-              className="pressable flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-red-500/25 bg-red-500/10 text-red-400 hover:bg-red-500/20"
+              className="pressable t-danger-btn flex h-12 w-12 shrink-0 items-center justify-center"
             >
-              <Trash2 className="h-4.5 w-4.5" />
+              <Trash2 className="h-4.5 w-4.5" strokeWidth={2.4} />
             </button>
           )}
           <button
             type="submit"
             disabled={!canSave}
-            className="pressable flex h-12 flex-1 items-center justify-center rounded-xl bg-[#2DD4BF] text-sm font-semibold text-[#061311] hover:bg-[#24C4AF] disabled:opacity-40"
+            className="pressable t-primary-btn flex h-12 flex-1 items-center justify-center text-sm disabled:opacity-40"
           >
             {template ? 'Vorlage speichern' : 'Vorlage erstellen'}
           </button>

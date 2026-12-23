@@ -4,6 +4,7 @@ import {
   ArrowUp,
   Check,
   ChevronRight,
+  Contrast,
   Dumbbell,
   History,
   Play,
@@ -29,6 +30,7 @@ import {
   getCompletedSets,
   getLastExerciseRecord,
 } from '../../utils/stats'
+import type { ThemeMode } from '../../utils/theme'
 import { ExerciseSchematic } from '../schematics/ExerciseSchematic'
 import { ExercisePickerSheet } from './ExercisePickerSheet'
 import { SetRow } from './SetRow'
@@ -39,6 +41,8 @@ interface TrainingTabProps {
   sessions: WorkoutSession[]
   activeWorkout: ActiveWorkout | null
   weightStep: WeightStep
+  theme: ThemeMode
+  onToggleTheme: () => void
   onWeightStepChange: (step: WeightStep) => void
   onStartTemplate: (template: WorkoutTemplate) => void
   onStartFreeWorkout: () => void
@@ -57,6 +61,8 @@ export function TrainingTab({
   sessions,
   activeWorkout,
   weightStep,
+  theme,
+  onToggleTheme,
   onWeightStepChange,
   onStartTemplate,
   onStartFreeWorkout,
@@ -195,7 +201,7 @@ export function TrainingTab({
     return (
       <div className="pb-28">
         {/* Sticky Workout Header */}
-        <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#0B0D10]/92 px-3 pt-safe pb-3 backdrop-blur-md">
+        <header className="t-header sticky top-0 z-30 px-3 pt-safe pb-3 backdrop-blur-md">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 flex-1">
               <input
@@ -205,9 +211,12 @@ export function TrainingTab({
                 onChange={(e) =>
                   onUpdateActiveWorkout((cur) => ({ ...cur, name: e.target.value }))
                 }
-                className="w-full truncate bg-transparent text-lg font-semibold tracking-tight text-[#F3F5F8] outline-none focus:text-[#2DD4BF]"
+                className="t-h1 w-full truncate bg-transparent text-lg tracking-tight outline-none"
               />
-              <div className="mt-0.5 flex items-center gap-2 text-xs text-[#98A3B6] tabular-nums">
+              <div
+                style={{ color: 'var(--text-secondary)' }}
+                className="t-num mt-0.5 flex items-center gap-2 text-xs"
+              >
                 <span>
                   {completedSets} / {totalSets} Sätze erledigt
                 </span>
@@ -219,7 +228,7 @@ export function TrainingTab({
                 type="button"
                 onClick={cycleWeightStep}
                 title="Gewichtsschritt wechseln"
-                className="pressable flex h-11 items-center rounded-xl border border-white/[0.08] bg-[#151921] px-2.5 text-xs font-semibold text-[#98A3B6] tabular-nums hover:border-white/[0.16] hover:text-[#F3F5F8]"
+                className="pressable t-ctrl-btn t-num flex h-11 items-center px-2.5 text-xs"
               >
                 ±{formatNumberDE(weightStep, 2)} kg
               </button>
@@ -227,26 +236,46 @@ export function TrainingTab({
                 type="button"
                 onClick={() => setConfirmDiscard(true)}
                 aria-label="Training abbrechen"
-                className="pressable flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-[#151921] text-[#98A3B6] hover:border-red-500/30 hover:text-red-400"
+                className="pressable t-ctrl-btn flex h-11 w-11 items-center justify-center"
               >
-                <X className="h-4.5 w-4.5" />
+                <X className="h-4.5 w-4.5" strokeWidth={2.5} />
               </button>
             </div>
           </div>
 
           {/* Slim progress bar */}
-          <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-white/[0.07]">
+          <div
+            style={{
+              backgroundColor: 'var(--progress-track)',
+              borderRadius: 'var(--radius-pill)',
+            }}
+            className="mt-2.5 h-1.5 w-full overflow-hidden"
+          >
             <div
-              className="h-full rounded-full bg-[#2DD4BF] transition-all duration-200"
-              style={{ width: `${totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0}%` }}
+              style={{
+                backgroundColor: 'var(--progress-fill)',
+                borderRadius: 'var(--radius-pill)',
+                width: `${totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0}%`,
+              }}
+              className="h-full transition-all duration-200"
             />
           </div>
         </header>
 
         {/* Discard Confirmation Banner */}
         {confirmDiscard && (
-          <div className="mx-3 mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3">
-            <p className="text-sm text-[#F3F5F8]">Laufendes Training wirklich verwerfen?</p>
+          <div
+            style={{
+              borderColor: 'var(--danger-border)',
+              backgroundColor: 'var(--danger-bg)',
+              borderWidth: 'var(--bw-ctrl)',
+              borderStyle: 'solid',
+              borderRadius: 'var(--radius-md)',
+              boxShadow: 'var(--shadow-sm)',
+            }}
+            className="mx-3 mt-3 p-3"
+          >
+            <p className="t-title text-sm">Laufendes Training wirklich verwerfen?</p>
             <div className="mt-2.5 flex gap-2">
               <button
                 type="button"
@@ -254,14 +283,14 @@ export function TrainingTab({
                   setConfirmDiscard(false)
                   onDiscardWorkout()
                 }}
-                className="pressable flex h-11 flex-1 items-center justify-center rounded-lg bg-red-500/25 text-sm font-semibold text-red-300"
+                className="pressable t-danger-btn flex h-11 flex-1 items-center justify-center text-sm font-bold"
               >
                 Verwerfen
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDiscard(false)}
-                className="pressable flex h-11 flex-1 items-center justify-center rounded-lg border border-white/[0.1] bg-[#151921] text-sm font-medium text-[#F3F5F8]"
+                className="pressable t-secondary-btn flex h-11 flex-1 items-center justify-center text-sm"
               >
                 Weiter trainieren
               </button>
@@ -270,19 +299,19 @@ export function TrainingTab({
         )}
 
         {/* Exercise Cards */}
-        <div className="space-y-3 px-3 pt-3">
+        <div className="space-y-3.5 px-3 pt-3">
           {activeWorkout.exercises.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/[0.12] bg-[#151921]/70 px-4 py-10 text-center">
-              <p className="text-sm font-medium text-[#F3F5F8]">Noch keine Übung im Training</p>
-              <p className="mt-1 text-xs text-[#98A3B6]">
+            <div className="t-card-dashed px-4 py-10 text-center">
+              <p className="t-title text-sm">Noch keine Übung im Training</p>
+              <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-xs">
                 Füge deine erste Übung hinzu – Sätze werden automatisch vorausgefüllt.
               </p>
               <button
                 type="button"
                 onClick={() => setPickerOpen(true)}
-                className="pressable mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-[#2DD4BF] px-4 text-sm font-semibold text-[#061311]"
+                className="pressable t-primary-btn mt-4 inline-flex h-11 items-center gap-2 px-4 text-sm"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" strokeWidth={2.6} />
                 Übung hinzufügen
               </button>
             </div>
@@ -293,21 +322,23 @@ export function TrainingTab({
               const lastRecord = getLastExerciseRecord(sessions, exercise.id)
 
               return (
-                <section
-                  key={sessionEx.id}
-                  className="animate-enter rounded-2xl border border-white/[0.07] bg-[#151921] p-2.5"
-                >
+                <section key={sessionEx.id} className="animate-enter t-card p-2.5">
                   {/* Exercise Header */}
                   <div className="flex items-start gap-2.5 px-0.5">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/[0.06] bg-[#10141B]">
+                    <div className="t-icon-box flex h-12 w-12 shrink-0 items-center justify-center">
                       <ExerciseSchematic type={exercise.schematic} size={42} />
                     </div>
                     <div className="min-w-0 flex-1 pt-0.5">
-                      <h2 className="truncate text-[15px] font-semibold leading-tight text-[#F3F5F8]">
+                      <h2 className="t-title line-clamp-2 break-words text-[15px] leading-snug">
                         {exercise.name}
                       </h2>
                       {exercise.note && (
-                        <p className="mt-0.5 truncate text-xs text-[#98A3B6]">{exercise.note}</p>
+                        <p
+                          style={{ color: 'var(--text-secondary)' }}
+                          className="mt-0.5 truncate text-xs"
+                        >
+                          {exercise.note}
+                        </p>
                       )}
                     </div>
 
@@ -318,40 +349,46 @@ export function TrainingTab({
                         disabled={exIdx === 0}
                         onClick={() => handleMoveExercise(exIdx, -1)}
                         aria-label={`${exercise.name} nach oben`}
-                        className="pressable flex h-9 w-8 items-center justify-center rounded-lg text-[#657187] hover:bg-white/[0.05] hover:text-[#F3F5F8] disabled:opacity-25"
+                        style={{ color: 'var(--text-muted)' }}
+                        className="pressable flex h-9 w-8 items-center justify-center rounded-sm hover:opacity-100 disabled:opacity-25"
                       >
-                        <ArrowUp className="h-4 w-4" />
+                        <ArrowUp className="h-4 w-4" strokeWidth={2.4} />
                       </button>
                       <button
                         type="button"
                         disabled={exIdx === activeWorkout.exercises.length - 1}
                         onClick={() => handleMoveExercise(exIdx, 1)}
                         aria-label={`${exercise.name} nach unten`}
-                        className="pressable flex h-9 w-8 items-center justify-center rounded-lg text-[#657187] hover:bg-white/[0.05] hover:text-[#F3F5F8] disabled:opacity-25"
+                        style={{ color: 'var(--text-muted)' }}
+                        className="pressable flex h-9 w-8 items-center justify-center rounded-sm hover:opacity-100 disabled:opacity-25"
                       >
-                        <ArrowDown className="h-4 w-4" />
+                        <ArrowDown className="h-4 w-4" strokeWidth={2.4} />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleRemoveExercise(sessionEx.id)}
                         aria-label={`${exercise.name} entfernen`}
-                        className="pressable flex h-9 w-8 items-center justify-center rounded-lg text-[#657187] hover:bg-red-500/10 hover:text-red-400"
+                        style={{ color: 'var(--text-muted)' }}
+                        className="pressable flex h-9 w-8 items-center justify-center rounded-sm hover:text-red-400"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4" strokeWidth={2.3} />
                       </button>
                     </div>
                   </div>
 
                   {/* Last session reference strip */}
-                  <div className="mt-2 flex items-center justify-between rounded-lg bg-[#10141B]/75 px-2.5 py-1.5 text-xs tabular-nums">
-                    <span className="text-[#657187]">Letztes Mal</span>
-                    <span className="truncate pl-2 font-medium text-[#98A3B6]">
+                  <div className="t-strip mt-2.5 flex items-center justify-between px-2.5 py-1.5 text-xs tabular-nums">
+                    <span className="t-label">Letztes Mal</span>
+                    <span
+                      style={{ color: 'var(--text-secondary)' }}
+                      className="t-num truncate pl-2"
+                    >
                       {lastRecord ? formatSetsCompact(lastRecord.sets) : 'Erste Einheit'}
                     </span>
                   </div>
 
                   {/* Column Labels */}
-                  <div className="mt-2.5 flex items-center gap-1.5 px-1.5 text-[11px] font-medium uppercase tracking-wider text-[#657187]">
+                  <div className="t-label mt-2.5 flex items-center gap-1.5 px-1.5 text-[11px] uppercase tracking-wider">
                     <span className="w-6 shrink-0 text-center">Satz</span>
                     <span className="flex-[1.2] text-center">Gewicht (kg)</span>
                     <span className="flex-1 text-center">Wdh.</span>
@@ -377,9 +414,10 @@ export function TrainingTab({
                   <button
                     type="button"
                     onClick={() => handleAddSet(sessionEx.id)}
-                    className="pressable mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-white/[0.06] bg-[#10141B] text-xs font-semibold text-[#98A3B6] hover:border-white/[0.14] hover:text-[#F3F5F8]"
+                    style={{ color: 'var(--text-secondary)' }}
+                    className="pressable t-inset mt-2 flex h-11 w-full items-center justify-center gap-1.5 text-xs font-bold"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4" strokeWidth={2.5} />
                     Satz hinzufügen
                   </button>
                 </section>
@@ -392,9 +430,13 @@ export function TrainingTab({
             <button
               type="button"
               onClick={() => setPickerOpen(true)}
-              className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-[#151921] text-sm font-medium text-[#F3F5F8] hover:border-white/[0.2] hover:bg-[#1B212C]"
+              className="pressable t-secondary-btn flex h-12 w-full items-center justify-center gap-2 text-sm"
             >
-              <Plus className="h-4.5 w-4.5 text-[#2DD4BF]" />
+              <Plus
+                style={{ color: 'var(--accent)' }}
+                className="h-4.5 w-4.5"
+                strokeWidth={2.6}
+              />
               Übung hinzufügen
             </button>
 
@@ -402,12 +444,12 @@ export function TrainingTab({
               type="button"
               disabled={completedSets === 0}
               onClick={onFinishWorkout}
-              className="pressable flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#2DD4BF] text-[15px] font-semibold text-[#061311] shadow-lg shadow-[#2DD4BF]/10 hover:bg-[#24C4AF] disabled:cursor-not-allowed disabled:opacity-40"
+              className="pressable t-primary-btn flex h-13 w-full items-center justify-center gap-2 text-[15px] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Check className="h-5 w-5" strokeWidth={2.6} />
+              <Check className="h-5 w-5" strokeWidth={2.8} />
               Training abschließen
               {completedSets > 0 && (
-                <span className="ml-0.5 text-xs font-medium opacity-80 tabular-nums">
+                <span className="t-num ml-0.5 text-xs opacity-85">
                   ({completedSets} {completedSets === 1 ? 'Satz' : 'Sätze'})
                 </span>
               )}
@@ -433,37 +475,70 @@ export function TrainingTab({
   // START SCREEN (NO ACTIVE WORKOUT)
   return (
     <div className="px-3 pt-safe pb-28">
-      <header className="flex items-center justify-between py-3">
+      <header className="flex items-center justify-between gap-2 py-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#F3F5F8]">Training</h1>
-          <p className="mt-0.5 text-xs text-[#98A3B6]">
+          <h1 className="t-h1 text-2xl tracking-tight">Training</h1>
+          <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs">
             Vorlage wählen oder direkt frei starten
           </p>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-[#151921] px-2.5 py-1 text-[11px] font-medium text-[#98A3B6]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
-          Offline bereit
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-subtle)',
+              borderWidth: 'var(--bw-ctrl)',
+              borderStyle: 'solid',
+              borderRadius: 'var(--radius-pill)',
+              color: 'var(--text-secondary)',
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold"
+          >
+            <span
+              style={{ backgroundColor: 'var(--accent)' }}
+              className="h-1.5 w-1.5 rounded-full"
+            />
+            Offline bereit
+          </div>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            title={
+              theme === 'dark'
+                ? 'Zu Bold Mono wechseln'
+                : 'Zu Dark Theme wechseln'
+            }
+            aria-label={
+              theme === 'dark'
+                ? 'Design auf Bold Mono umschalten'
+                : 'Design auf Dark umschalten'
+            }
+            className="pressable t-ctrl-btn flex h-11 w-11 items-center justify-center"
+          >
+            <Contrast className="h-4.5 w-4.5" strokeWidth={2.3} />
+          </button>
         </div>
       </header>
 
       {/* Templates */}
       <section className="mt-2">
         <div className="mb-2 flex items-center justify-between px-0.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#657187]">
-            Vorlagen
-          </h2>
-          <span className="text-xs text-[#657187] tabular-nums">{templates.length}</span>
+          <h2 className="t-label text-xs uppercase tracking-wider">Vorlagen</h2>
+          <span className="t-label t-num text-xs">{templates.length}</span>
         </div>
 
         {templates.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#151921] p-5 text-center">
-            <p className="text-sm text-[#98A3B6]">Noch keine Vorlagen gespeichert.</p>
-            <p className="mt-1 text-xs text-[#657187]">
+          <div className="t-card-dashed p-5 text-center">
+            <p style={{ color: 'var(--text-secondary)' }} className="text-sm">
+              Noch keine Vorlagen gespeichert.
+            </p>
+            <p style={{ color: 'var(--text-muted)' }} className="mt-1 text-xs">
               Erstelle Pläne unter „Pläne &amp; Übungen“ oder starte ein freies Training.
             </p>
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {templates.map((tpl) => {
               const tplExercises = tpl.exercises
                 .map((item) => exerciseMap.get(item.exerciseId))
@@ -478,25 +553,35 @@ export function TrainingTab({
                   key={tpl.id}
                   type="button"
                   onClick={() => onStartTemplate(tpl)}
-                  className="pressable group w-full rounded-2xl border border-white/[0.07] bg-[#151921] p-3.5 text-left hover:border-white/[0.16] hover:bg-[#191F29]"
+                  className="pressable t-card group w-full p-3.5 text-left"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <h3 className="truncate text-base font-semibold tracking-tight text-[#F3F5F8]">
+                      <h3 className="t-title truncate text-base tracking-tight">
                         {tpl.name}
                       </h3>
-                      <p className="mt-0.5 text-xs text-[#98A3B6] tabular-nums">
+                      <p
+                        style={{ color: 'var(--text-secondary)' }}
+                        className="t-num mt-0.5 text-xs"
+                      >
                         {tplExercises.length}{' '}
                         {tplExercises.length === 1 ? 'Übung' : 'Übungen'}
                         {lastForTemplate && (
-                          <span className="text-[#657187]">
+                          <span style={{ color: 'var(--text-muted)' }}>
                             {' '}
                             · Zuletzt {formatDateShort(lastForTemplate.date)}
                           </span>
                         )}
                       </p>
                     </div>
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2DD4BF]/14 text-[#2DD4BF] transition-colors group-hover:bg-[#2DD4BF] group-hover:text-[#061311]">
+                    <div
+                      style={{
+                        backgroundColor: 'var(--accent-soft)',
+                        color: 'var(--accent-soft-ink)',
+                        borderRadius: 'var(--radius-md)',
+                      }}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center transition-colors"
+                    >
                       <Play className="ml-0.5 h-4.5 w-4.5 fill-current" />
                     </div>
                   </div>
@@ -507,13 +592,13 @@ export function TrainingTab({
                         <div
                           key={ex.id}
                           title={ex.name}
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.05] bg-[#10141B]"
+                          className="t-icon-box-sm flex h-9 w-9 shrink-0 items-center justify-center"
                         >
                           <ExerciseSchematic type={ex.schematic} size={30} />
                         </div>
                       ))}
                       {tplExercises.length > 5 && (
-                        <span className="ml-1 text-xs font-medium text-[#657187] tabular-nums">
+                        <span className="t-label t-num ml-1 text-xs">
                           +{tplExercises.length - 5}
                         </span>
                       )}
@@ -530,31 +615,45 @@ export function TrainingTab({
       <button
         type="button"
         onClick={onStartFreeWorkout}
-        className="pressable mt-3 flex h-13 w-full items-center justify-between rounded-2xl border border-white/[0.09] bg-[#151921] px-4 text-left hover:border-[#2DD4BF]/40 hover:bg-[#191F29]"
+        className="pressable t-card mt-3.5 flex min-h-[60px] w-full items-center justify-between px-3.5 py-2.5 text-left"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.06] text-[#F3F5F8]">
-            <Dumbbell className="h-4.5 w-4.5" />
+          <div className="t-icon-box-sm flex h-10 w-10 items-center justify-center">
+            <Dumbbell
+              style={{ color: 'var(--text-primary)' }}
+              className="h-4.5 w-4.5"
+              strokeWidth={2.4}
+            />
           </div>
           <div>
-            <div className="text-sm font-semibold text-[#F3F5F8]">Freies Training</div>
-            <div className="text-xs text-[#657187]">Übungen flexibel im Studio wählen</div>
+            <div className="t-title text-sm">Freies Training</div>
+            <div style={{ color: 'var(--text-muted)' }} className="text-xs">
+              Übungen flexibel im Studio wählen
+            </div>
           </div>
         </div>
-        <ChevronRight className="h-4.5 w-4.5 text-[#657187]" />
+        <ChevronRight
+          style={{ color: 'var(--text-muted)' }}
+          className="h-4.5 w-4.5"
+          strokeWidth={2.4}
+        />
       </button>
 
       {/* Recent Sessions */}
       {recentSessions.length > 0 && (
         <section className="mt-6">
           <div className="mb-2 flex items-center gap-1.5 px-0.5">
-            <History className="h-3.5 w-3.5 text-[#657187]" />
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#657187]">
+            <History
+              style={{ color: 'var(--text-muted)' }}
+              className="h-3.5 w-3.5"
+              strokeWidth={2.4}
+            />
+            <h2 className="t-label text-xs uppercase tracking-wider">
               Letzte Einheiten
             </h2>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {recentSessions.map((session) => {
               const totalSets = session.exercises.reduce(
                 (sum, ex) => sum + getCompletedSets(ex.sets).length,
@@ -567,10 +666,7 @@ export function TrainingTab({
               const isExpanded = expandedSessionId === session.id
 
               return (
-                <div
-                  key={session.id}
-                  className="overflow-hidden rounded-xl border border-white/[0.06] bg-[#151921]"
-                >
+                <div key={session.id} className="t-card overflow-hidden">
                   <button
                     type="button"
                     onClick={() =>
@@ -580,29 +676,45 @@ export function TrainingTab({
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium text-[#F3F5F8]">
-                          {session.name}
-                        </span>
+                        <span className="t-title truncate text-sm">{session.name}</span>
                         {session.isSeed && (
-                          <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-medium text-[#657187]">
+                          <span
+                            style={{
+                              backgroundColor: 'var(--bg-strip)',
+                              color: 'var(--text-muted)',
+                              border: 'var(--bw-ctrl) solid var(--border-subtle)',
+                              borderRadius: 'var(--radius-sm)',
+                            }}
+                            className="px-1.5 py-0.5 text-[10px] font-bold"
+                          >
                             Beispiel
                           </span>
                         )}
                       </div>
-                      <div className="mt-0.5 text-xs text-[#657187] tabular-nums">
+                      <div
+                        style={{ color: 'var(--text-muted)' }}
+                        className="t-num mt-0.5 text-xs"
+                      >
                         {formatDateShort(session.date)} · {totalSets} Sätze ·{' '}
                         {formatNumberDE(totalVol, 0)} kg
                       </div>
                     </div>
                     <ChevronRight
-                      className={`h-4 w-4 shrink-0 text-[#657187] transition-transform ${
-                        isExpanded ? 'rotate-90 text-[#2DD4BF]' : ''
+                      style={{
+                        color: isExpanded ? 'var(--accent)' : 'var(--text-muted)',
+                      }}
+                      className={`h-4 w-4 shrink-0 transition-transform ${
+                        isExpanded ? 'rotate-90' : ''
                       }`}
+                      strokeWidth={2.4}
                     />
                   </button>
 
                   {isExpanded && (
-                    <div className="border-t border-white/[0.06] bg-[#10141B] px-3.5 py-2.5">
+                    <div
+                      style={{ backgroundColor: 'var(--bg-surface-inset)' }}
+                      className="t-divider-t px-3.5 py-2.5"
+                    >
                       <div className="space-y-1.5">
                         {session.exercises.map((ex) => {
                           const meta = exerciseMap.get(ex.exerciseId)
@@ -613,23 +725,29 @@ export function TrainingTab({
                               key={ex.id}
                               className="flex items-center justify-between gap-2 text-xs"
                             >
-                              <span className="truncate text-[#98A3B6]">
+                              <span
+                                style={{ color: 'var(--text-secondary)' }}
+                                className="truncate"
+                              >
                                 {meta?.name ?? 'Übung'}
                               </span>
-                              <span className="shrink-0 font-medium text-[#F3F5F8] tabular-nums">
+                              <span
+                                style={{ color: 'var(--text-primary)' }}
+                                className="t-num shrink-0"
+                              >
                                 {formatSetsCompact(done)}
                               </span>
                             </div>
                           )
                         })}
                       </div>
-                      <div className="mt-3 flex justify-end border-t border-white/[0.05] pt-2">
+                      <div className="t-divider-t mt-3 flex justify-end pt-2">
                         <button
                           type="button"
                           onClick={() => onDeleteSession(session.id)}
-                          className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-red-400/90 hover:bg-red-500/10"
+                          className="pressable t-danger-btn inline-flex h-9 items-center gap-1.5 px-2.5 text-xs font-bold"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={2.4} />
                           Einheit löschen
                         </button>
                       </div>

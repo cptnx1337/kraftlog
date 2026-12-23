@@ -23,6 +23,7 @@ import type {
   WorkoutTemplate,
 } from './types/workout'
 import { computeWorkoutSummary, getCompletedSets, getLastExerciseRecord } from './utils/stats'
+import { applyTheme, getInitialTheme, type ThemeMode } from './utils/theme'
 import { ExerciseEditorModal } from './components/library/ExerciseEditorModal'
 import { LibraryTab } from './components/library/LibraryTab'
 import { BottomNav } from './components/navigation/BottomNav'
@@ -43,7 +44,6 @@ function buildPrefilledSets(
       reps: s.reps,
       completed: false,
     }))
-    // If template specifies more sets than last time, pad with the last set's values
     while (sets.length < defaultCount) {
       const ref = sets[sets.length - 1]
       sets.push({
@@ -68,12 +68,17 @@ export function App() {
   const [state, setState] = useState<AppStateData>(() => {
     return loadCachedAppStateSync() ?? createInitialSeedState()
   })
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme())
   const [hydrated, setHydrated] = useState(false)
   const [activeTab, setActiveTab] = useState<TabId>('training')
   const [summary, setSummary] = useState<WorkoutSummary | null>(null)
   const [exerciseModalOpen, setExerciseModalOpen] = useState(false)
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null)
   const [addNewExerciseToActive, setAddNewExerciseToActive] = useState(false)
+
+  useEffect(() => {
+    applyTheme(theme)
+  }, [theme])
 
   useEffect(() => {
     let active = true
@@ -85,6 +90,19 @@ export function App() {
     return () => {
       active = false
     }
+  }, [])
+
+  const handleThemeChange = useCallback((next: ThemeMode) => {
+    setTheme(next)
+    applyTheme(next)
+  }, [])
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next: ThemeMode = prev === 'dark' ? 'brutal' : 'dark'
+      applyTheme(next)
+      return next
+    })
   }, [])
 
   const updateState = useCallback((updater: (prev: AppStateData) => AppStateData) => {
@@ -115,6 +133,7 @@ export function App() {
 
     updateState((prev) => ({ ...prev, activeWorkout: workout }))
     setActiveTab('training')
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   const handleStartFreeWorkout = () => {
@@ -126,6 +145,7 @@ export function App() {
     }
     updateState((prev) => ({ ...prev, activeWorkout: workout }))
     setActiveTab('training')
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   const handleUpdateActiveWorkout = (updater: (current: ActiveWorkout) => ActiveWorkout) => {
@@ -323,7 +343,13 @@ export function App() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#0B0D10] text-[#F3F5F8]">
+    <div
+      style={{
+        backgroundColor: 'var(--bg-canvas)',
+        color: 'var(--text-primary)',
+      }}
+      className="min-h-dvh"
+    >
       <main
         className={`mx-auto min-h-dvh w-full max-w-md transition-opacity duration-150 ${
           hydrated ? 'opacity-100' : 'opacity-95'
@@ -336,6 +362,8 @@ export function App() {
             sessions={state.sessions}
             activeWorkout={state.activeWorkout}
             weightStep={state.settings.weightStep}
+            theme={theme}
+            onToggleTheme={handleToggleTheme}
             onWeightStepChange={handleWeightStepChange}
             onStartTemplate={handleStartTemplate}
             onStartFreeWorkout={handleStartFreeWorkout}
@@ -352,12 +380,18 @@ export function App() {
         )}
 
         {activeTab === 'stats' && (
-          <StatsTab exercises={state.exercises} sessions={state.sessions} />
+          <StatsTab
+            exercises={state.exercises}
+            sessions={state.sessions}
+            theme={theme}
+          />
         )}
 
         {activeTab === 'library' && (
           <LibraryTab
             state={state}
+            theme={theme}
+            onThemeChange={handleThemeChange}
             onEditExercise={(exercise) => {
               setEditingExercise(exercise)
               setAddNewExerciseToActive(false)
@@ -377,6 +411,7 @@ export function App() {
       <BottomNav
         activeTab={activeTab}
         hasActiveWorkout={state.activeWorkout !== null}
+        theme={theme}
         onSelect={(tab) => {
           setActiveTab(tab)
           window.scrollTo({ top: 0, behavior: 'instant' })

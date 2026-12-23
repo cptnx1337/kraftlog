@@ -21,12 +21,14 @@ import {
   getSessionExerciseSets,
   type ChartDataPoint,
 } from '../../utils/stats'
+import type { ThemeMode } from '../../utils/theme'
 import { ExerciseSchematic } from '../schematics/ExerciseSchematic'
 import { ExercisePickerSheet } from '../training/ExercisePickerSheet'
 
 interface StatsTabProps {
   exercises: Exercise[]
   sessions: WorkoutSession[]
+  theme: ThemeMode
 }
 
 const METRICS: Array<{ id: MetricType; shortLabel: string }> = [
@@ -39,33 +41,73 @@ interface CustomTooltipProps {
   active?: boolean
   payload?: Array<{ payload: ChartDataPoint }>
   metric: MetricType
+  theme: ThemeMode
 }
 
-function ChartTooltip({ active, payload, metric }: CustomTooltipProps) {
+function ChartTooltip({ active, payload, metric, theme }: CustomTooltipProps) {
   if (!active || !payload || payload.length === 0) return null
   const point = payload[0].payload
+  const isBrutal = theme === 'brutal'
 
   return (
-    <div className="rounded-xl border border-white/[0.12] bg-[#0F131A]/95 px-3 py-2.5 shadow-xl backdrop-blur-md">
-      <div className="text-[11px] font-medium text-[#98A3B6]">{point.fullDate}</div>
+    <div
+      style={
+        isBrutal
+          ? {
+              backgroundColor: '#FFFFFF',
+              border: '2.5px solid #000000',
+              borderRadius: '2px',
+              boxShadow: '3px 3px 0px #000000',
+              color: '#000000',
+            }
+          : {
+              backgroundColor: 'rgba(15, 19, 26, 0.95)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              borderRadius: '12px',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)',
+              color: '#F3F5F8',
+            }
+      }
+      className="px-3 py-2.5 backdrop-blur-md"
+    >
+      <div
+        style={{ color: isBrutal ? '#000000' : '#98A3B6' }}
+        className={`text-[11px] ${isBrutal ? 'font-extrabold uppercase' : 'font-medium'}`}
+      >
+        {point.fullDate}
+      </div>
       <div className="mt-1 flex items-baseline gap-2">
-        <span className="text-xs text-[#657187]">{getMetricLabel(metric)}</span>
-        <span className="text-sm font-semibold text-[#2DD4BF] tabular-nums">
+        <span
+          style={{ color: isBrutal ? '#1A1A1A' : '#657187' }}
+          className={`text-xs ${isBrutal ? 'font-bold' : ''}`}
+        >
+          {getMetricLabel(metric)}
+        </span>
+        <span
+          style={{ color: isBrutal ? '#000000' : '#2DD4BF' }}
+          className={`text-sm tabular-nums ${isBrutal ? 'font-black' : 'font-semibold'}`}
+        >
           {formatMetricValue(point.value, metric)}
         </span>
       </div>
-      <div className="mt-1 border-t border-white/[0.06] pt-1 text-xs font-medium text-[#F3F5F8] tabular-nums">
+      <div
+        style={{
+          borderTop: isBrutal ? '2px solid #000000' : '1px solid rgba(255,255,255,0.06)',
+          color: isBrutal ? '#000000' : '#F3F5F8',
+        }}
+        className={`mt-1.5 pt-1 text-xs tabular-nums ${isBrutal ? 'font-extrabold' : 'font-medium'}`}
+      >
         {point.setsLabel}
       </div>
     </div>
   )
 }
 
-export function StatsTab({ exercises, sessions }: StatsTabProps) {
+export function StatsTab({ exercises, sessions, theme }: StatsTabProps) {
   const [metric, setMetric] = useState<MetricType>('estimated1RM')
   const [pickerOpen, setPickerOpen] = useState(false)
+  const isBrutal = theme === 'brutal'
 
-  // Count sessions per exercise to sort most-trained exercises first
   const exerciseSessionCounts = useMemo(() => {
     const counts = new Map<string, number>()
     for (const session of sessions) {
@@ -136,8 +178,8 @@ export function StatsTab({ exercises, sessions }: StatsTabProps) {
   return (
     <div className="px-3 pt-safe pb-28">
       <header className="py-3">
-        <h1 className="text-2xl font-bold tracking-tight text-[#F3F5F8]">Statistik</h1>
-        <p className="mt-0.5 text-xs text-[#98A3B6]">
+        <h1 className="t-h1 text-2xl tracking-tight">Statistik</h1>
+        <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs">
           Kraftentwicklung &amp; Verlauf pro Übung
         </p>
       </header>
@@ -147,16 +189,19 @@ export function StatsTab({ exercises, sessions }: StatsTabProps) {
         <button
           type="button"
           onClick={() => setPickerOpen(true)}
-          className="pressable flex min-h-[64px] w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#151921] p-3 text-left hover:border-white/[0.16]"
+          className="pressable t-card flex min-h-[64px] w-full items-center gap-3 p-3 text-left"
         >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/[0.06] bg-[#10141B]">
+          <div className="t-icon-box flex h-12 w-12 shrink-0 items-center justify-center">
             <ExerciseSchematic type={selectedExercise.schematic} size={40} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[15px] font-semibold text-[#F3F5F8]">
+            <div className="t-title line-clamp-2 break-words text-[15px] leading-snug">
               {selectedExercise.name}
             </div>
-            <div className="mt-0.5 truncate text-xs text-[#98A3B6] tabular-nums">
+            <div
+              style={{ color: 'var(--text-secondary)' }}
+              className="t-num mt-0.5 truncate text-xs"
+            >
               {exerciseSessionCounts.get(selectedExercise.id) ?? 0}{' '}
               {(exerciseSessionCounts.get(selectedExercise.id) ?? 0) === 1
                 ? 'Einheit'
@@ -164,12 +209,23 @@ export function StatsTab({ exercises, sessions }: StatsTabProps) {
               {selectedExercise.note ? ` · ${selectedExercise.note}` : ''}
             </div>
           </div>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] text-[#98A3B6]">
-            <ChevronDown className="h-4.5 w-4.5" />
+          <div
+            style={{
+              backgroundColor: 'var(--bg-strip)',
+              color: 'var(--text-secondary)',
+              borderRadius: 'var(--radius-sm)',
+              border: isBrutal ? '2px solid #000000' : 'none',
+            }}
+            className="flex h-9 w-9 shrink-0 items-center justify-center"
+          >
+            <ChevronDown className="h-4.5 w-4.5" strokeWidth={2.5} />
           </div>
         </button>
       ) : (
-        <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#151921] p-5 text-center text-sm text-[#98A3B6]">
+        <div
+          style={{ color: 'var(--text-secondary)' }}
+          className="t-card-dashed p-5 text-center text-sm"
+        >
           Lege zuerst eine Übung an, um Fortschritte zu verfolgen.
         </div>
       )}
@@ -184,10 +240,16 @@ export function StatsTab({ exercises, sessions }: StatsTabProps) {
                 key={ex.id}
                 type="button"
                 onClick={() => setSelectedExerciseId(ex.id)}
-                className={`pressable shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  active
-                    ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/14 text-[#2DD4BF]'
-                    : 'border-white/[0.06] bg-[#151921] text-[#98A3B6] hover:text-[#F3F5F8]'
+                style={{
+                  backgroundColor: active ? 'var(--chip-active-bg)' : 'var(--bg-surface)',
+                  color: active ? 'var(--chip-active-ink)' : 'var(--text-secondary)',
+                  borderColor: active ? 'var(--chip-active-border)' : 'var(--border-subtle)',
+                  borderWidth: 'var(--bw-ctrl)',
+                  borderStyle: 'solid',
+                  borderRadius: 'var(--radius-pill)',
+                }}
+                className={`pressable shrink-0 px-3 py-1.5 text-xs transition-colors ${
+                  isBrutal ? 'font-extrabold' : 'font-medium'
                 }`}
               >
                 {ex.name}
@@ -201,7 +263,7 @@ export function StatsTab({ exercises, sessions }: StatsTabProps) {
       <div
         role="tablist"
         aria-label="Statistik-Metrik"
-        className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-white/[0.07] bg-[#10141B] p-1"
+        className="t-segment mt-3 grid grid-cols-3 gap-1 p-1"
       >
         {METRICS.map((item) => {
           const active = metric === item.id
@@ -211,12 +273,9 @@ export function StatsTab({ exercises, sessions }: StatsTabProps) {
               type="button"
               role="tab"
               aria-selected={active}
+              data-active={active ? 'true' : 'false'}
               onClick={() => setMetric(item.id)}
-              className={`pressable flex h-10 items-center justify-center rounded-lg text-xs font-semibold transition-colors ${
-                active
-                  ? 'bg-[#1B222E] text-[#2DD4BF] shadow-xs'
-                  : 'text-[#657187] hover:text-[#98A3B6]'
-              }`}
+              className="pressable t-segment-btn flex h-10 items-center justify-center text-xs transition-colors"
             >
               {item.shortLabel}
             </button>
@@ -225,29 +284,42 @@ export function StatsTab({ exercises, sessions }: StatsTabProps) {
       </div>
 
       {/* Main Chart Card */}
-      <section className="mt-3 rounded-2xl border border-white/[0.07] bg-[#151921] p-3.5">
+      <section className="t-card mt-3 p-3.5">
         <div className="mb-3 flex items-baseline justify-between">
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#657187]">
+            <h2 className="t-label text-xs uppercase tracking-wider">
               {getMetricLabel(metric)}
             </h2>
             {kpis && (
-              <div className="mt-0.5 text-xl font-bold tracking-tight text-[#F3F5F8] tabular-nums">
+              <div
+                style={{ color: 'var(--text-primary)' }}
+                className="t-num mt-0.5 text-xl tracking-tight"
+              >
                 {formatMetricValue(kpis.latestValue, metric)}
               </div>
             )}
           </div>
           {kpis && kpis.deltaPercent !== null && (
             <div
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${
-                kpis.deltaValue > 0
-                  ? 'bg-[#34D399]/12 text-[#34D399]'
-                  : kpis.deltaValue < 0
-                    ? 'bg-red-400/12 text-red-400'
-                    : 'bg-white/[0.06] text-[#98A3B6]'
-              }`}
+              style={{
+                backgroundColor:
+                  kpis.deltaValue > 0
+                    ? 'var(--positive-bg)'
+                    : kpis.deltaValue < 0
+                      ? 'var(--danger-bg)'
+                      : 'var(--bg-strip)',
+                color:
+                  kpis.deltaValue > 0
+                    ? 'var(--positive-ink)'
+                    : kpis.deltaValue < 0
+                      ? 'var(--danger-ink)'
+                      : 'var(--text-secondary)',
+                border: isBrutal ? '2px solid #000000' : 'none',
+                borderRadius: 'var(--radius-pill)',
+              }}
+              className="t-num inline-flex items-center gap-1 px-2.5 py-1 text-xs"
             >
-              <TrendingUp className="h-3.5 w-3.5" />
+              <TrendingUp className="h-3.5 w-3.5" strokeWidth={2.5} />
               {kpis.deltaValue > 0 ? '+' : ''}
               {formatNumberDE(kpis.deltaPercent, 1)} %
             </div>
@@ -255,9 +327,9 @@ export function StatsTab({ exercises, sessions }: StatsTabProps) {
         </div>
 
         {chartData.length === 0 ? (
-          <div className="flex h-52 flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.08] bg-[#10141B] px-4 text-center">
-            <p className="text-sm font-medium text-[#98A3B6]">Noch keine Trainingsdaten</p>
-            <p className="mt-1 text-xs text-[#657187]">
+          <div className="t-card-dashed flex h-52 flex-col items-center justify-center px-4 text-center">
+            <p className="t-title text-sm">Noch keine Trainingsdaten</p>
+            <p style={{ color: 'var(--text-muted)' }} className="mt-1 text-xs">
               Schließe eine Einheit mit dieser Übung ab, um den Verlauf hier zu sehen.
             </p>
           </div>
@@ -266,32 +338,42 @@ export function StatsTab({ exercises, sessions }: StatsTabProps) {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={chartData}
-                margin={{ top: 10, right: 10, left: -16, bottom: 2 }}
+                margin={{ top: 10, right: 12, left: -14, bottom: 4 }}
               >
-                <defs>
-                  <linearGradient id="kraftChartGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2DD4BF" stopOpacity={0.28} />
-                    <stop offset="100%" stopColor="#2DD4BF" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
+                {!isBrutal && (
+                  <defs>
+                    <linearGradient id="kraftChartGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#2DD4BF" stopOpacity={0.28} />
+                      <stop offset="100%" stopColor="#2DD4BF" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                )}
                 <CartesianGrid
-                  stroke="rgba(255,255,255,0.05)"
-                  strokeDasharray="3 4"
+                  stroke={isBrutal ? 'rgba(0, 0, 0, 0.22)' : 'rgba(255, 255, 255, 0.05)'}
+                  strokeDasharray={isBrutal ? '4 4' : '3 4'}
                   vertical={false}
                 />
                 <XAxis
                   dataKey="dateLabel"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#657187', fontSize: 11 }}
+                  axisLine={isBrutal ? { stroke: '#000000', strokeWidth: 2 } : false}
+                  tickLine={isBrutal ? { stroke: '#000000', strokeWidth: 2 } : false}
+                  tick={{
+                    fill: isBrutal ? '#000000' : '#657187',
+                    fontSize: 11,
+                    fontWeight: isBrutal ? 800 : 500,
+                  }}
                   dy={8}
                   minTickGap={18}
                 />
                 <YAxis
                   domain={yDomain}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#657187', fontSize: 11 }}
+                  axisLine={isBrutal ? { stroke: '#000000', strokeWidth: 2 } : false}
+                  tickLine={isBrutal ? { stroke: '#000000', strokeWidth: 2 } : false}
+                  tick={{
+                    fill: isBrutal ? '#000000' : '#657187',
+                    fontSize: 11,
+                    fontWeight: isBrutal ? 800 : 500,
+                  }}
                   width={52}
                   tickFormatter={(val: number) =>
                     metric === 'volume' && val >= 1000
@@ -300,33 +382,52 @@ export function StatsTab({ exercises, sessions }: StatsTabProps) {
                   }
                 />
                 <Tooltip
-                  content={<ChartTooltip metric={metric} />}
+                  content={<ChartTooltip metric={metric} theme={theme} />}
                   cursor={{
-                    stroke: 'rgba(45, 212, 191, 0.35)',
-                    strokeWidth: 1,
+                    stroke: isBrutal ? '#000000' : 'rgba(45, 212, 191, 0.35)',
+                    strokeWidth: isBrutal ? 2 : 1,
                     strokeDasharray: '3 3',
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="value"
-                  stroke="#2DD4BF"
-                  strokeWidth={2.5}
-                  fill="url(#kraftChartGradient)"
-                  dot={{
-                    r: 4,
-                    fill: '#0B0D10',
-                    stroke: '#2DD4BF',
-                    strokeWidth: 2.2,
-                  }}
-                  activeDot={{
-                    r: 6,
-                    fill: '#2DD4BF',
-                    stroke: '#0B0D10',
-                    strokeWidth: 2.5,
-                  }}
+                  stroke={isBrutal ? '#000000' : '#2DD4BF'}
+                  strokeWidth={isBrutal ? 3.5 : 2.5}
+                  fill={isBrutal ? 'transparent' : 'url(#kraftChartGradient)'}
+                  fillOpacity={isBrutal ? 0 : 1}
+                  dot={
+                    isBrutal
+                      ? {
+                          r: 5,
+                          fill: '#000000',
+                          stroke: '#FFFFFF',
+                          strokeWidth: 2,
+                        }
+                      : {
+                          r: 4,
+                          fill: '#0B0D10',
+                          stroke: '#2DD4BF',
+                          strokeWidth: 2.2,
+                        }
+                  }
+                  activeDot={
+                    isBrutal
+                      ? {
+                          r: 7,
+                          fill: '#FFFFFF',
+                          stroke: '#000000',
+                          strokeWidth: 3,
+                        }
+                      : {
+                          r: 6,
+                          fill: '#2DD4BF',
+                          stroke: '#0B0D10',
+                          strokeWidth: 2.5,
+                        }
+                  }
                   isAnimationActive={true}
-                  animationDuration={320}
+                  animationDuration={300}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -337,41 +438,51 @@ export function StatsTab({ exercises, sessions }: StatsTabProps) {
       {/* KPI Cards */}
       {kpis && (
         <section className="mt-3 grid grid-cols-3 gap-2">
-          <div className="rounded-xl border border-white/[0.07] bg-[#151921] p-3">
-            <div className="text-[11px] font-medium text-[#657187]">Bestleistung</div>
-            <div className="mt-1 text-[15px] font-semibold text-[#F3F5F8] tabular-nums">
+          <div className="t-card px-2.5 py-3">
+            <div className="t-label truncate text-[10px] uppercase">Bestleistung</div>
+            <div
+              style={{ color: 'var(--text-primary)' }}
+              className="t-num mt-1 text-[15px]"
+            >
               {formatMetricValue(kpis.bestValue, metric)}
             </div>
-            <div className="mt-0.5 text-[11px] text-[#657187] tabular-nums">{kpis.bestDate}</div>
+            <div style={{ color: 'var(--text-muted)' }} className="t-num mt-0.5 text-[11px]">
+              {kpis.bestDate}
+            </div>
           </div>
 
-          <div className="rounded-xl border border-white/[0.07] bg-[#151921] p-3">
-            <div className="text-[11px] font-medium text-[#657187]">Letzter Wert</div>
-            <div className="mt-1 text-[15px] font-semibold text-[#F3F5F8] tabular-nums">
+          <div className="t-card px-2.5 py-3">
+            <div className="t-label truncate text-[10px] uppercase">Letzter Wert</div>
+            <div
+              style={{ color: 'var(--text-primary)' }}
+              className="t-num mt-1 text-[15px]"
+            >
               {formatMetricValue(kpis.latestValue, metric)}
             </div>
-            <div className="mt-0.5 text-[11px] text-[#657187] tabular-nums">
+            <div style={{ color: 'var(--text-muted)' }} className="t-num mt-0.5 text-[11px]">
               {kpis.latestDate}
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/[0.07] bg-[#151921] p-3">
-            <div className="text-[11px] font-medium text-[#657187]">Entwicklung</div>
+          <div className="t-card px-2.5 py-3">
+            <div className="t-label truncate text-[10px] uppercase">Entwicklung</div>
             <div
-              className={`mt-1 text-[15px] font-semibold tabular-nums ${
-                kpis.deltaValue > 0
-                  ? 'text-[#34D399]'
-                  : kpis.deltaValue < 0
-                    ? 'text-red-400'
-                    : 'text-[#F3F5F8]'
-              }`}
+              style={{
+                color:
+                  kpis.deltaValue > 0
+                    ? 'var(--positive-text)'
+                    : kpis.deltaValue < 0
+                      ? 'var(--danger-ink)'
+                      : 'var(--text-primary)',
+              }}
+              className="t-num mt-1 text-[15px]"
             >
               {kpis.sessionCount > 1
                 ? `${kpis.deltaValue > 0 ? '+' : ''}${formatMetricValue(kpis.deltaValue, metric)}`
                 : '–'}
             </div>
-            <div className="mt-0.5 text-[11px] text-[#657187] tabular-nums">
-              {kpis.sessionCount > 1 ? `seit Start` : '1 Einheit'}
+            <div style={{ color: 'var(--text-muted)' }} className="t-num mt-0.5 text-[11px]">
+              {kpis.sessionCount > 1 ? 'seit Start' : '1 Einheit'}
             </div>
           </div>
         </section>
@@ -380,28 +491,34 @@ export function StatsTab({ exercises, sessions }: StatsTabProps) {
       {/* Chronological Session History for Selected Exercise */}
       {historyReversed.length > 0 && (
         <section className="mt-5">
-          <h2 className="mb-2 px-0.5 text-xs font-semibold uppercase tracking-wider text-[#657187]">
+          <h2 className="t-label mb-2 px-0.5 text-xs uppercase tracking-wider">
             Verlauf ({historyReversed.length})
           </h2>
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {historyReversed.map((point) => (
               <div
                 key={point.sessionId}
-                className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#151921] px-3.5 py-3"
+                className="t-card flex items-center justify-between gap-3 px-3.5 py-3"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-medium text-[#98A3B6]">
+                  <div
+                    style={{ color: 'var(--text-secondary)' }}
+                    className={`text-xs ${isBrutal ? 'font-bold' : 'font-medium'}`}
+                  >
                     {formatDateFull(point.dateIso)}
                   </div>
-                  <div className="mt-0.5 truncate text-sm font-semibold text-[#F3F5F8] tabular-nums">
+                  <div
+                    style={{ color: 'var(--text-primary)' }}
+                    className="t-num mt-0.5 truncate text-sm"
+                  >
                     {formatSetsCompact(point.sets)}
                   </div>
                 </div>
-                <div className="shrink-0 text-right tabular-nums">
-                  <div className="text-sm font-semibold text-[#2DD4BF]">
+                <div className="t-num shrink-0 text-right">
+                  <div style={{ color: 'var(--accent)' }} className="text-sm">
                     {formatMetricValue(point.value, metric)}
                   </div>
-                  <div className="text-[11px] text-[#657187]">
+                  <div style={{ color: 'var(--text-muted)' }} className="text-[11px]">
                     {metric === 'estimated1RM'
                       ? `Vol. ${formatNumberDE(point.volume, 0)} kg`
                       : `1RM ${formatNumberDE(point.estimated1RM, 1)} kg`}

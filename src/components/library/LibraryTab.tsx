@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import {
   CheckCircle2,
+  Contrast,
   Database,
   Download,
   Pencil,
@@ -21,6 +22,7 @@ import type {
 } from '../../types/workout'
 import { exportBackupJson, hasSeedData, parseBackupJson } from '../../storage/db'
 import { formatNumberDE } from '../../utils/stats'
+import type { ThemeMode } from '../../utils/theme'
 import { ExerciseSchematic } from '../schematics/ExerciseSchematic'
 import { TemplateEditorModal } from './TemplateEditorModal'
 
@@ -28,6 +30,8 @@ type LibrarySection = 'templates' | 'exercises' | 'data'
 
 interface LibraryTabProps {
   state: AppStateData
+  theme: ThemeMode
+  onThemeChange: (mode: ThemeMode) => void
   onEditExercise: (exercise: Exercise | null) => void
   onSaveTemplate: (data: { id?: string; name: string; exercises: TemplateExercise[] }) => void
   onDeleteTemplate: (id: string) => void
@@ -42,6 +46,8 @@ const WEIGHT_STEPS: WeightStep[] = [1.25, 2.5, 5]
 
 export function LibraryTab({
   state,
+  theme,
+  onThemeChange,
   onEditExercise,
   onSaveTemplate,
   onDeleteTemplate,
@@ -129,11 +135,9 @@ export function LibraryTab({
   return (
     <div className="px-3 pt-safe pb-28">
       <header className="py-3">
-        <h1 className="text-2xl font-bold tracking-tight text-[#F3F5F8]">
-          Pläne &amp; Übungen
-        </h1>
-        <p className="mt-0.5 text-xs text-[#98A3B6]">
-          Vorlagen, Bibliothek &amp; lokales Backup
+        <h1 className="t-h1 text-2xl tracking-tight">Pläne &amp; Übungen</h1>
+        <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs">
+          Vorlagen, Bibliothek, Design &amp; lokales Backup
         </p>
       </header>
 
@@ -141,13 +145,13 @@ export function LibraryTab({
       <div
         role="tablist"
         aria-label="Bereich wählen"
-        className="grid grid-cols-3 gap-1 rounded-xl border border-white/[0.07] bg-[#10141B] p-1"
+        className="t-segment grid grid-cols-3 gap-1 p-1"
       >
         {(
           [
             { id: 'templates', label: 'Vorlagen' },
             { id: 'exercises', label: 'Übungen' },
-            { id: 'data', label: 'Daten' },
+            { id: 'data', label: 'Daten & Design' },
           ] as Array<{ id: LibrarySection; label: string }>
         ).map((tab) => {
           const active = section === tab.id
@@ -157,12 +161,9 @@ export function LibraryTab({
               type="button"
               role="tab"
               aria-selected={active}
+              data-active={active ? 'true' : 'false'}
               onClick={() => setSection(tab.id)}
-              className={`pressable flex h-10 items-center justify-center rounded-lg text-xs font-semibold transition-colors ${
-                active
-                  ? 'bg-[#1B222E] text-[#2DD4BF]'
-                  : 'text-[#657187] hover:text-[#98A3B6]'
-              }`}
+              className="pressable t-segment-btn flex h-10 items-center justify-center text-xs transition-colors"
             >
               {tab.label}
             </button>
@@ -172,21 +173,24 @@ export function LibraryTab({
 
       {/* SECTION 1: TEMPLATES */}
       {section === 'templates' && (
-        <div className="mt-3 space-y-2.5">
+        <div className="mt-3 space-y-3">
           <button
             type="button"
             onClick={() => {
               setEditingTemplate(null)
               setTemplateModalOpen(true)
             }}
-            className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2DD4BF] text-sm font-semibold text-[#061311] hover:bg-[#24C4AF]"
+            className="pressable t-primary-btn flex h-12 w-full items-center justify-center gap-2 text-sm"
           >
-            <Plus className="h-4.5 w-4.5" strokeWidth={2.5} />
+            <Plus className="h-4.5 w-4.5" strokeWidth={2.6} />
             Neue Vorlage erstellen
           </button>
 
           {state.templates.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#151921] p-6 text-center text-sm text-[#98A3B6]">
+            <div
+              style={{ color: 'var(--text-secondary)' }}
+              className="t-card-dashed p-6 text-center text-sm"
+            >
               Noch keine Trainingsvorlagen angelegt.
             </div>
           ) : (
@@ -204,16 +208,14 @@ export function LibraryTab({
                 )
 
               return (
-                <div
-                  key={tpl.id}
-                  className="rounded-2xl border border-white/[0.07] bg-[#151921] p-3.5"
-                >
+                <div key={tpl.id} className="t-card p-3.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h2 className="truncate text-base font-semibold text-[#F3F5F8]">
-                        {tpl.name}
-                      </h2>
-                      <p className="mt-0.5 text-xs text-[#657187] tabular-nums">
+                      <h2 className="t-title truncate text-base">{tpl.name}</h2>
+                      <p
+                        style={{ color: 'var(--text-muted)' }}
+                        className="t-num mt-0.5 text-xs"
+                      >
                         {items.length} {items.length === 1 ? 'Übung' : 'Übungen'} ·{' '}
                         {items.reduce((acc, i) => acc + i.defaultSets, 0)} Sätze gesamt
                       </p>
@@ -225,14 +227,14 @@ export function LibraryTab({
                         setTemplateModalOpen(true)
                       }}
                       aria-label={`${tpl.name} bearbeiten`}
-                      className="pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-[#10141B] text-[#98A3B6] hover:border-white/[0.16] hover:text-[#F3F5F8]"
+                      className="pressable t-ctrl-btn flex h-11 w-11 shrink-0 items-center justify-center"
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="h-4 w-4" strokeWidth={2.4} />
                     </button>
                   </div>
 
                   {items.length > 0 && (
-                    <div className="mt-3 space-y-1.5 border-t border-white/[0.06] pt-2.5">
+                    <div className="t-divider-t mt-3 space-y-1.5 pt-2.5">
                       {items.map((item, idx) => (
                         <div
                           key={`${item.exerciseId}-${idx}`}
@@ -243,11 +245,17 @@ export function LibraryTab({
                               type={item.exercise.schematic as SchematicId}
                               size={24}
                             />
-                            <span className="truncate text-[#D5DCE8]">
+                            <span
+                              style={{ color: 'var(--text-soft)' }}
+                              className="truncate font-medium"
+                            >
                               {item.exercise.name}
                             </span>
                           </div>
-                          <span className="shrink-0 font-medium text-[#657187] tabular-nums">
+                          <span
+                            style={{ color: 'var(--text-muted)' }}
+                            className="t-num shrink-0"
+                          >
                             {item.defaultSets} {item.defaultSets === 1 ? 'Satz' : 'Sätze'}
                           </span>
                         </div>
@@ -267,49 +275,61 @@ export function LibraryTab({
           <button
             type="button"
             onClick={() => onEditExercise(null)}
-            className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2DD4BF] text-sm font-semibold text-[#061311] hover:bg-[#24C4AF]"
+            className="pressable t-primary-btn flex h-12 w-full items-center justify-center gap-2 text-sm"
           >
-            <Plus className="h-4.5 w-4.5" strokeWidth={2.5} />
+            <Plus className="h-4.5 w-4.5" strokeWidth={2.6} />
             Neue Übung anlegen
           </button>
 
           <div className="relative flex items-center">
-            <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#657187]" />
+            <Search
+              style={{ color: 'var(--text-muted)' }}
+              className="pointer-events-none absolute left-3.5 h-4 w-4"
+            />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Übungen filtern..."
-              className="h-11 w-full rounded-xl border border-white/[0.08] bg-[#151921] pl-10 pr-3 text-sm text-[#F3F5F8] placeholder-[#657187] outline-none focus:border-[#2DD4BF]/50"
+              className="t-input h-11 w-full pl-10 pr-3 text-sm"
             />
           </div>
 
           {filteredExercises.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#151921] p-6 text-center text-sm text-[#98A3B6]">
+            <div
+              style={{ color: 'var(--text-secondary)' }}
+              className="t-card-dashed p-6 text-center text-sm"
+            >
               Keine Übungen gefunden.
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {filteredExercises.map((ex) => (
                 <button
                   key={ex.id}
                   type="button"
                   onClick={() => onEditExercise(ex)}
-                  className="pressable flex min-h-[60px] w-full items-center gap-3 rounded-xl border border-white/[0.07] bg-[#151921] p-2.5 text-left hover:border-white/[0.16]"
+                  className="pressable t-card flex min-h-[60px] w-full items-center gap-3 p-2.5 text-left"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/[0.06] bg-[#10141B]">
+                  <div className="t-icon-box flex h-11 w-11 shrink-0 items-center justify-center">
                     <ExerciseSchematic type={ex.schematic} size={38} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-semibold text-[#F3F5F8]">
+                    <div className="t-title line-clamp-2 break-words text-sm leading-snug">
                       {ex.name}
                     </div>
-                    <div className="mt-0.5 truncate text-xs text-[#657187]">
+                    <div
+                      style={{ color: 'var(--text-muted)' }}
+                      className="mt-0.5 truncate text-xs"
+                    >
                       {ex.note || 'Keine Geräte-Notiz'}
                     </div>
                   </div>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#657187]">
-                    <Pencil className="h-4 w-4" />
+                  <div
+                    style={{ color: 'var(--text-muted)' }}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center"
+                  >
+                    <Pencil className="h-4 w-4" strokeWidth={2.3} />
                   </div>
                 </button>
               ))}
@@ -318,26 +338,81 @@ export function LibraryTab({
         </div>
       )}
 
-      {/* SECTION 3: DATA, BACKUP & SETTINGS */}
+      {/* SECTION 3: DESIGN, SETTINGS & DATA */}
       {section === 'data' && (
-        <div className="mt-3 space-y-3">
+        <div className="mt-3 space-y-3.5">
           {statusMessage && (
             <div
-              className={`flex items-start gap-2.5 rounded-xl border p-3 text-xs ${
-                statusMessage.type === 'success'
-                  ? 'border-[#2DD4BF]/30 bg-[#2DD4BF]/10 text-[#D9FBF5]'
-                  : 'border-red-500/30 bg-red-500/10 text-red-300'
-              }`}
+              style={{
+                borderColor:
+                  statusMessage.type === 'success'
+                    ? 'var(--accent-border)'
+                    : 'var(--danger-border)',
+                backgroundColor:
+                  statusMessage.type === 'success'
+                    ? 'var(--set-done-bg)'
+                    : 'var(--danger-bg)',
+                color:
+                  statusMessage.type === 'success'
+                    ? 'var(--text-primary)'
+                    : 'var(--danger-text)',
+                borderWidth: 'var(--bw-ctrl)',
+                borderStyle: 'solid',
+                borderRadius: 'var(--radius-md)',
+              }}
+              className="flex items-start gap-2.5 p-3 text-xs font-semibold"
             >
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.4} />
               <span>{statusMessage.text}</span>
             </div>
           )}
 
+          {/* Theme Switcher: Design / Erscheinungsbild */}
+          <section className="t-card p-4">
+            <div className="flex items-center gap-2">
+              <Contrast
+                style={{ color: 'var(--accent)' }}
+                className="h-4 w-4"
+                strokeWidth={2.5}
+              />
+              <h2 className="t-title text-sm">Design / Erscheinungsbild</h2>
+            </div>
+            <p style={{ color: 'var(--text-muted)' }} className="mt-0.5 text-xs">
+              Wechsle jederzeit zwischen dunklem Studio-Design und kontraststarkem Schwarz-Weiß
+            </p>
+            <div
+              role="radiogroup"
+              aria-label="Design-Theme wählen"
+              className="t-segment mt-3 grid grid-cols-2 gap-1 p-1"
+            >
+              {(
+                [
+                  { id: 'dark', label: 'Dark' },
+                  { id: 'brutal', label: 'Bold Mono' },
+                ] as Array<{ id: ThemeMode; label: string }>
+              ).map((option) => {
+                const active = theme === option.id
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    data-active={active ? 'true' : 'false'}
+                    onClick={() => onThemeChange(option.id)}
+                    className="pressable t-segment-btn flex h-11 items-center justify-center text-sm transition-colors"
+                  >
+                    {option.label}
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+
           {/* Weight Step Preference */}
-          <section className="rounded-2xl border border-white/[0.07] bg-[#151921] p-4">
-            <h2 className="text-sm font-semibold text-[#F3F5F8]">Standard-Gewichtsschritt</h2>
-            <p className="mt-0.5 text-xs text-[#657187]">
+          <section className="t-card p-4">
+            <h2 className="t-title text-sm">Standard-Gewichtsschritt</h2>
+            <p style={{ color: 'var(--text-muted)' }} className="mt-0.5 text-xs">
               Schrittweite für die − / + Buttons im Training
             </p>
             <div className="mt-3 grid grid-cols-3 gap-2">
@@ -348,11 +423,17 @@ export function LibraryTab({
                     key={step}
                     type="button"
                     onClick={() => onWeightStepChange(step)}
-                    className={`pressable flex h-11 items-center justify-center rounded-xl border text-sm font-semibold tabular-nums transition-colors ${
-                      active
-                        ? 'border-[#2DD4BF] bg-[#2DD4BF]/14 text-[#2DD4BF]'
-                        : 'border-white/[0.07] bg-[#10141B] text-[#98A3B6] hover:text-[#F3F5F8]'
-                    }`}
+                    style={{
+                      borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                      backgroundColor: active
+                        ? 'var(--accent-soft)'
+                        : 'var(--bg-surface-inset)',
+                      color: active ? 'var(--accent-soft-ink)' : 'var(--text-secondary)',
+                      borderWidth: 'var(--bw-ctrl)',
+                      borderStyle: 'solid',
+                      borderRadius: 'var(--radius-md)',
+                    }}
+                    className="pressable t-num flex h-11 items-center justify-center text-sm transition-colors"
                   >
                     ±{formatNumberDE(step, 2)} kg
                   </button>
@@ -362,36 +443,47 @@ export function LibraryTab({
           </section>
 
           {/* Local Storage Overview & JSON Backup */}
-          <section className="rounded-2xl border border-white/[0.07] bg-[#151921] p-4">
+          <section className="t-card p-4">
             <div className="flex items-center gap-2">
-              <Database className="h-4 w-4 text-[#2DD4BF]" />
-              <h2 className="text-sm font-semibold text-[#F3F5F8]">
-                Lokales Backup (JSON)
-              </h2>
+              <Database
+                style={{ color: 'var(--accent)' }}
+                className="h-4 w-4"
+                strokeWidth={2.5}
+              />
+              <h2 className="t-title text-sm">Lokales Backup (JSON)</h2>
             </div>
-            <p className="mt-1 text-xs text-[#657187]">
+            <p style={{ color: 'var(--text-muted)' }} className="mt-1 text-xs">
               Alle Daten liegen 100 % offline auf diesem Gerät. Exportiere jederzeit eine
               JSON-Sicherung oder stelle ein Backup wieder her.
             </p>
 
             <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl border border-white/[0.06] bg-[#10141B] py-2.5">
-                <div className="text-base font-semibold text-[#F3F5F8] tabular-nums">
+              <div className="t-inset py-2.5">
+                <div
+                  style={{ color: 'var(--text-primary)' }}
+                  className="t-num text-base"
+                >
                   {state.sessions.length}
                 </div>
-                <div className="text-[11px] text-[#657187]">Einheiten</div>
+                <div className="t-label text-[11px] uppercase">Einheiten</div>
               </div>
-              <div className="rounded-xl border border-white/[0.06] bg-[#10141B] py-2.5">
-                <div className="text-base font-semibold text-[#F3F5F8] tabular-nums">
+              <div className="t-inset py-2.5">
+                <div
+                  style={{ color: 'var(--text-primary)' }}
+                  className="t-num text-base"
+                >
                   {state.templates.length}
                 </div>
-                <div className="text-[11px] text-[#657187]">Vorlagen</div>
+                <div className="t-label text-[11px] uppercase">Vorlagen</div>
               </div>
-              <div className="rounded-xl border border-white/[0.06] bg-[#10141B] py-2.5">
-                <div className="text-base font-semibold text-[#F3F5F8] tabular-nums">
+              <div className="t-inset py-2.5">
+                <div
+                  style={{ color: 'var(--text-primary)' }}
+                  className="t-num text-base"
+                >
                   {state.exercises.length}
                 </div>
-                <div className="text-[11px] text-[#657187]">Übungen</div>
+                <div className="t-label text-[11px] uppercase">Übungen</div>
               </div>
             </div>
 
@@ -399,18 +491,26 @@ export function LibraryTab({
               <button
                 type="button"
                 onClick={handleExport}
-                className="pressable flex h-12 items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-[#1B212C] text-sm font-medium text-[#F3F5F8] hover:border-[#2DD4BF]/40"
+                className="pressable t-secondary-btn flex h-12 items-center justify-center gap-2 text-sm"
               >
-                <Download className="h-4 w-4 text-[#2DD4BF]" />
+                <Download
+                  style={{ color: 'var(--accent)' }}
+                  className="h-4 w-4"
+                  strokeWidth={2.5}
+                />
                 JSON Export
               </button>
 
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="pressable flex h-12 items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-[#1B212C] text-sm font-medium text-[#F3F5F8] hover:border-[#2DD4BF]/40"
+                className="pressable t-secondary-btn flex h-12 items-center justify-center gap-2 text-sm"
               >
-                <Upload className="h-4 w-4 text-[#2DD4BF]" />
+                <Upload
+                  style={{ color: 'var(--accent)' }}
+                  className="h-4 w-4"
+                  strokeWidth={2.5}
+                />
                 JSON Import
               </button>
               <input
@@ -424,15 +524,19 @@ export function LibraryTab({
           </section>
 
           {/* Seed Data Management */}
-          <section className="rounded-2xl border border-white/[0.07] bg-[#151921] p-4">
+          <section className="t-card p-4">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#98A3B6]" />
-              <h2 className="text-sm font-semibold text-[#F3F5F8]">Beispieldaten</h2>
+              <Sparkles
+                style={{ color: 'var(--text-secondary)' }}
+                className="h-4 w-4"
+                strokeWidth={2.4}
+              />
+              <h2 className="t-title text-sm">Beispieldaten</h2>
             </div>
 
             {seedPresent ? (
               <>
-                <p className="mt-1 text-xs text-[#657187]">
+                <p style={{ color: 'var(--text-muted)' }} className="mt-1 text-xs">
                   Du kannst die mitgelieferten Beispieldaten mit einem Klick entfernen, sobald
                   du mit deinen eigenen Trainings startest.
                 </p>
@@ -447,9 +551,9 @@ export function LibraryTab({
                           text: 'Beispiel-Einheiten entfernt. Übungen und Vorlagen bleiben erhalten.',
                         })
                       }}
-                      className="pressable flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/[0.09] bg-[#10141B] text-xs font-semibold text-[#F3F5F8] hover:border-white/[0.18]"
+                      className="pressable t-secondary-btn flex h-11 w-full items-center justify-center gap-2 text-xs"
                     >
-                      <Trash2 className="h-3.5 w-3.5 text-[#98A3B6]" />
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={2.4} />
                       Nur Beispiel-Einheiten löschen ({seedSessionCount})
                     </button>
                   )}
@@ -462,16 +566,16 @@ export function LibraryTab({
                         text: 'Alle Beispieldaten wurden gelöscht.',
                       })
                     }}
-                    className="pressable flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-500/25 bg-red-500/10 text-xs font-semibold text-red-300 hover:bg-red-500/20"
+                    className="pressable t-danger-btn flex h-11 w-full items-center justify-center gap-2 text-xs font-bold"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={2.4} />
                     Alle Beispieldaten löschen
                   </button>
                 </div>
               </>
             ) : (
               <>
-                <p className="mt-1 text-xs text-[#657187]">
+                <p style={{ color: 'var(--text-muted)' }} className="mt-1 text-xs">
                   Keine Beispieldaten aktiv. Du arbeitest mit deinen eigenen Trainingsdaten.
                 </p>
                 {state.sessions.length === 0 && state.exercises.length === 0 && (
@@ -484,9 +588,9 @@ export function LibraryTab({
                         text: 'Standard-Übungen, Vorlagen und Beispiel-Einheiten geladen.',
                       })
                     }}
-                    className="pressable mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/[0.09] bg-[#10141B] text-xs font-semibold text-[#98A3B6] hover:text-[#F3F5F8]"
+                    className="pressable t-secondary-btn mt-3 flex h-11 w-full items-center justify-center gap-2 text-xs"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
+                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.4} />
                     Beispieldaten wiederherstellen
                   </button>
                 )}

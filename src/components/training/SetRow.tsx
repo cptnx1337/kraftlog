@@ -77,11 +77,8 @@ export function SetRow({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-xl border transition-colors ${
-        set.completed
-          ? 'border-[#2DD4BF]/25 bg-[#2DD4BF]/[0.06]'
-          : 'border-white/[0.06] bg-[#10141B]'
-      }`}
+      data-completed={set.completed ? 'true' : 'false'}
+      className="t-set-row relative overflow-hidden transition-colors"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -93,26 +90,29 @@ export function SetRow({
           onClick={() => canDelete && setShowDelete((prev) => !prev)}
           title={canDelete ? 'Tippen zum Löschen dieses Satzes' : `Satz ${index + 1}`}
           aria-label={canDelete ? `Satz ${index + 1} Optionen` : `Satz ${index + 1}`}
-          className={`flex h-11 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-semibold tabular-nums transition-colors ${
-            showDelete
-              ? 'bg-red-500/20 text-red-400'
+          style={{
+            backgroundColor: showDelete ? 'var(--danger-bg-strong)' : 'transparent',
+            color: showDelete
+              ? 'var(--danger-ink)'
               : set.completed
-                ? 'text-[#2DD4BF]'
-                : 'text-[#657187] hover:text-[#98A3B6]'
-          }`}
+                ? 'var(--accent)'
+                : 'var(--text-muted)',
+          }}
+          className="t-num flex h-11 w-6 shrink-0 items-center justify-center rounded-sm text-xs transition-colors"
         >
           {index + 1}
         </button>
 
         {/* Weight Control */}
-        <div className="flex min-w-0 flex-[1.2] items-center rounded-lg border border-white/[0.06] bg-[#151921]">
+        <div className="t-stepper flex min-w-0 flex-[1.2] items-center overflow-hidden">
           <button
             type="button"
             onClick={() => adjustWeight(-weightStep)}
             aria-label={`Gewicht minus ${weightStep} kg`}
-            className="pressable flex h-11 w-8 shrink-0 items-center justify-center rounded-l-lg text-[#98A3B6] hover:bg-white/[0.05] hover:text-[#F3F5F8]"
+            style={{ color: 'var(--text-secondary)' }}
+            className="pressable t-stepper-btn-l flex h-11 w-8 shrink-0 items-center justify-center hover:bg-white/[0.05]"
           >
-            <Minus className="h-3.5 w-3.5" />
+            <Minus className="h-3.5 w-3.5" strokeWidth={2.5} />
           </button>
           <input
             type="text"
@@ -142,27 +142,30 @@ export function SetRow({
                 }
               }
             }}
-            className="h-11 w-full min-w-[34px] bg-transparent text-center text-[15px] font-semibold text-[#F3F5F8] tabular-nums outline-none"
+            style={{ color: 'var(--text-primary)' }}
+            className="t-num h-11 w-full min-w-[34px] bg-transparent text-center text-[15px] outline-none"
           />
           <button
             type="button"
             onClick={() => adjustWeight(weightStep)}
             aria-label={`Gewicht plus ${weightStep} kg`}
-            className="pressable flex h-11 w-8 shrink-0 items-center justify-center rounded-r-lg text-[#98A3B6] hover:bg-white/[0.05] hover:text-[#F3F5F8]"
+            style={{ color: 'var(--text-secondary)' }}
+            className="pressable t-stepper-btn-r flex h-11 w-8 shrink-0 items-center justify-center hover:bg-white/[0.05]"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
           </button>
         </div>
 
         {/* Reps Control */}
-        <div className="flex min-w-0 flex-1 items-center rounded-lg border border-white/[0.06] bg-[#151921]">
+        <div className="t-stepper flex min-w-0 flex-1 items-center overflow-hidden">
           <button
             type="button"
             onClick={() => adjustReps(-1)}
             aria-label="Wiederholungen minus 1"
-            className="pressable flex h-11 w-8 shrink-0 items-center justify-center rounded-l-lg text-[#98A3B6] hover:bg-white/[0.05] hover:text-[#F3F5F8]"
+            style={{ color: 'var(--text-secondary)' }}
+            className="pressable t-stepper-btn-l flex h-11 w-8 shrink-0 items-center justify-center hover:bg-white/[0.05]"
           >
-            <Minus className="h-3.5 w-3.5" />
+            <Minus className="h-3.5 w-3.5" strokeWidth={2.5} />
           </button>
           <input
             type="text"
@@ -192,15 +195,17 @@ export function SetRow({
                 }
               }
             }}
-            className="h-11 w-full min-w-[26px] bg-transparent text-center text-[15px] font-semibold text-[#F3F5F8] tabular-nums outline-none"
+            style={{ color: 'var(--text-primary)' }}
+            className="t-num h-11 w-full min-w-[26px] bg-transparent text-center text-[15px] outline-none"
           />
           <button
             type="button"
             onClick={() => adjustReps(1)}
             aria-label="Wiederholungen plus 1"
-            className="pressable flex h-11 w-8 shrink-0 items-center justify-center rounded-r-lg text-[#98A3B6] hover:bg-white/[0.05] hover:text-[#F3F5F8]"
+            style={{ color: 'var(--text-secondary)' }}
+            className="pressable t-stepper-btn-r flex h-11 w-8 shrink-0 items-center justify-center hover:bg-white/[0.05]"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
           </button>
         </div>
 
@@ -210,23 +215,22 @@ export function SetRow({
             type="button"
             onClick={onDelete}
             aria-label={`Satz ${index + 1} löschen`}
-            className="pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/20 text-red-400 hover:bg-red-500/30"
+            className="pressable t-danger-btn flex h-11 w-11 shrink-0 items-center justify-center"
           >
-            <Trash2 className="h-4.5 w-4.5" />
+            <Trash2 className="h-4.5 w-4.5" strokeWidth={2.4} />
           </button>
         ) : (
           <button
             type="button"
+            data-completed={set.completed ? 'true' : 'false'}
             onClick={() => onChange({ completed: !set.completed })}
-            aria-label={set.completed ? `Satz ${index + 1} erledigt` : `Satz ${index + 1} abhaken`}
+            aria-label={
+              set.completed ? `Satz ${index + 1} erledigt` : `Satz ${index + 1} abhaken`
+            }
             aria-pressed={set.completed}
-            className={`pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border transition-colors ${
-              set.completed
-                ? 'border-[#2DD4BF] bg-[#2DD4BF] text-[#071513]'
-                : 'border-white/[0.1] bg-[#1B212C] text-[#657187] hover:border-white/[0.2] hover:text-[#F3F5F8]'
-            }`}
+            className="pressable t-check-btn flex h-11 w-11 shrink-0 items-center justify-center transition-colors"
           >
-            <Check className="h-5 w-5" strokeWidth={set.completed ? 2.8 : 2} />
+            <Check className="h-5 w-5" strokeWidth={set.completed ? 3 : 2.3} />
           </button>
         )}
       </div>

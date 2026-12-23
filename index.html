@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" class="dark">
+<html lang="de" data-theme="dark" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -14,11 +14,24 @@
       name="description"
       content="Minimalistischer, extrem schneller, 100 % offline-fähiger Workout-Tracker für das Smartphone."
     />
+    <script>
+      ;(function () {
+        try {
+          var mode = localStorage.getItem('theme_mode')
+          var theme = mode === 'brutal' ? 'brutal' : 'dark'
+          var root = document.documentElement
+          root.setAttribute('data-theme', theme)
+          root.classList.toggle('dark', theme === 'dark')
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', theme === 'brutal' ? '#FFFFFF' : '#0B0D10')
+        } catch (e) {}
+      })()
+    </script>
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title>KraftLog – Workout Tracker</title>
   </head>
-  <body class="bg-[#0B0D10] text-[#F3F5F8] antialiased selection:bg-[#2DD4BF]/25 selection:text-[#F3F5F8]">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
